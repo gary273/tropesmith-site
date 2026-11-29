@@ -140,7 +140,7 @@ function renderBook(d){
   const ranks=(d.bestseller_ranks||[]).slice().sort((a,b)=>(a.rank||1e9)-(b.rank||1e9));
   const rows=ranks.map(r=>'<tr><td class="rank"><span class="hash">#</span>'+(r.rank!=null?Number(r.rank).toLocaleString():"—")+'</td><td>'+(r.url?'<a href="'+esc(r.url)+'" target="_blank" rel="noopener">'+esc(r.category||"—")+'</a>':esc(r.category||"—"))+'</td></tr>').join("");
   updateCta(d);
-  return '<div class="bookhead"><div class="bt">'+esc(d.title||"(untitled)")+' <span class="pill">'+esc(d.marketplace||"amazon.com")+'</span></div>'+(d.author?'<div class="ba">by '+esc(d.author)+'</div>':'')+'</div>'+(crumb?'<div class="crumb">'+crumb+'</div>':'')+(ranks.length?'<table><thead><tr><th>Rank</th><th>Category ('+ranks.length+')</th></tr></thead><tbody>'+rows+'</tbody></table>':'<div class="msg warn">No bestseller-category ranks in our latest snapshot.</div>')+softGateHtml();
+  return '<div class="bookhead"><div class="bt">'+esc(d.title||"(untitled)")+' <span class="pill">'+esc(d.marketplace||"amazon.com")+'</span></div>'+(d.author?'<div class="ba">by '+esc(d.author)+'</div>':'')+'</div>'+(crumb?'<div class="crumb">'+crumb+'</div>':'')+(ranks.length?'<table><thead><tr><th>Rank</th><th>Category ('+ranks.length+')</th></tr></thead><tbody>'+rows+'</tbody></table>':'<div class="msg warn">No chart ranks in our latest snapshot.</div>')+softGateHtml();
 }
 async function renderFromCache(asin){
   try{const d=await (await fetch(API+"?asin="+encodeURIComponent(asin))).json();
