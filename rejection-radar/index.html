@@ -231,12 +231,12 @@ fbq('init','1319927140123427');fbq('init','1834142944697507');fbq('track','PageV
       <div id="dealbreakers"></div>
       <div class="lock" id="lock">
         <h3 id="lockh">Unlock the full radar</h3>
-        <p id="lockp">Get every dealbreaker plus the smaller annoyances, with the exact phrases readers use. We'll email you the link.</p>
+        <p id="lockp">Get every dealbreaker plus the smaller annoyances, with the exact phrases readers use. Type your email and we will send you a link: the full list opens when you click it.</p>
         <div class="lockform">
           <input type="email" id="email" placeholder="you@email.com" aria-label="Your email" />
-          <button class="btn" id="unlock">Unlock the full list</button>
+          <button class="btn" id="unlock">Email me the link</button>
         </div>
-        <div class="signok" id="signok">✓ Unlocked — check your inbox for the link too.</div>
+        <div class="signok" id="signok">✓ Sent. Click the link in the email to open the full list. It can take a minute; check spam if you do not see it.</div>
       </div>
       <div id="fullwrap" style="display:none">
         <div class="sectlabel annoy" style="margin-top:24px"><span class="dot" style="background:var(--hl-warn)"></span>Annoyances — they'll finish, but they'll mention it</div>
@@ -305,7 +305,7 @@ fbq('init','1319927140123427');fbq('init','1834142944697507');fbq('track','PageV
     $("dealbreakers").innerHTML=(d.preview||[]).map(function(it){return rowHtml(it,100,'');}).join("");
     var more=(d.dealbreakers_total||0)-(d.preview||[]).length;
     $("lockh").textContent="See all "+(d.dealbreakers_total||0)+" dealbreakers";
-    $("lockp").textContent="You're seeing the top 3. Unlock the remaining "+(more>0?more:0)+" dealbreakers plus "+(d.annoyances_total||0)+" annoyances, each with the exact phrases readers use. We'll email you the link too.";
+    $("lockp").textContent="You're seeing the top 3. Unlock the remaining "+(more>0?more:0)+" dealbreakers plus "+(d.annoyances_total||0)+" annoyances, each with the exact phrases readers use. Type your email and we will send you a link: the full list opens when you click it.";
     $("lock").style.display=""; $("fullwrap").style.display="none"; $("signok").style.display="none";
     $("unlock").style.display=""; $("email").style.display="";
     results.style.display="block"; reportHeight(); results.scrollIntoView({behavior:"smooth",block:"start"});
@@ -315,7 +315,7 @@ fbq('init','1319927140123427');fbq('init','1834142944697507');fbq('track','PageV
     $("annoyances").innerHTML=(d.annoyances||[]).map(function(it){return rowHtml(it,100,'annoy');}).join("");
     $("fullwrap").style.display=(d.annoyances&&d.annoyances.length)?"":"none";
     $("lockh").textContent="✓ Full radar unlocked";
-    $("lockp").style.display="none"; $("unlock").style.display="none"; $("email").style.display="none"; $("signok").style.display="block";
+    $("lockp").style.display="none"; $("unlock").style.display="none"; $("email").style.display="none"; $("signok").style.display="none";
     reportHeight();
   }
 
@@ -331,12 +331,31 @@ fbq('init','1319927140123427');fbq('init','1834142944697507');fbq('track','PageV
 
   $("unlock").addEventListener("click",function(){
     var email=$("email").value.trim(); if(!email||email.indexOf("@")<0){ $("email").focus(); return; }
-    var btn=$("unlock"); btn.disabled=true; btn.textContent="Unlocking…";
-    post({lane:curLane,email:email}).then(function(d){ btn.disabled=false; btn.textContent="Unlock the full list";
+    var btn=$("unlock"); btn.disabled=true; btn.textContent="Sending…";
+    post({lane:curLane,email:email,v:2}).then(function(d){ btn.disabled=false; btn.textContent="Email me the link";
       if(d.error){ err.textContent=d.error; err.style.display="block"; return; }
-      renderFull(d);
-    }).catch(function(){ btn.disabled=false; btn.textContent="Unlock the full list"; err.textContent="Network error — please try again."; err.style.display="block"; });
+      if(d.pending!==true){ err.textContent="Something went wrong — please try again."; err.style.display="block"; return; }
+      err.style.display="none"; $("email").style.display="none"; btn.style.display="none"; $("signok").style.display="block"; reportHeight();
+    }).catch(function(){ btn.disabled=false; btn.textContent="Email me the link"; err.textContent="Network error — please try again."; err.style.display="block"; });
   });
+
+  // a click on the emailed link (?e=&l=&x=&t=): the full list is drawn only from a verified answer; the link parameters leave the address bar once the server has answered
+  (function(){
+    var K=["e","l","x","t"], s=new URLSearchParams(location.search), h=new URLSearchParams((location.hash||"").replace(/^#/,""));
+    var src=K.some(function(k){return s.has(k);})?s:h, q={}; K.forEach(function(k){q[k]=src.get(k)||"";});
+    if(!K.some(function(k){return q[k];})) return;
+    function strip(){ K.forEach(function(k){s.delete(k);h.delete(k);}); var a=s.toString(), b=h.toString(); try{history.replaceState(null,"",location.pathname+(a?"?"+a:"")+(b?"#"+b:""));}catch(e){} }
+    function fail(m){ err.textContent=m; err.style.display="block"; }
+    if(!(q.e&&q.l&&q.x&&q.t)){ strip(); fail("This link is not valid. Please open the link exactly as it appears in the email."); return; }
+    curLane=q.l; spinner.classList.add("on");
+    post({lane:q.l,email:q.e,x:q.x,t:q.t}).then(function(d){ spinner.classList.remove("on"); strip();
+      if(d.error){ fail(d.error); return; }
+      if(d.full!==true||!Array.isArray(d.dealbreakers)){ fail("Something went wrong — please try again."); return; }
+      $("rlane").textContent="What makes readers put down "+d.lane;
+      $("rbasis").textContent="From "+(d.lane_reviews||0).toLocaleString()+" reviews in this lane";
+      results.style.display="block"; renderFull(d); results.scrollIntoView({behavior:"smooth",block:"start"});
+    }).catch(function(){ spinner.classList.remove("on"); fail("Network error — please reload this page to try again."); });
+  })();
 })();
 </script>
 <script src="/assets/session-nav.js?v=20260922" defer></script>
