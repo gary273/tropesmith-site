@@ -1,22 +1,21 @@
 {
   "version": 1,
   "include": [
-    "/lane-score",
-    "/lane-score/*",
-    "/embed",
-    "/embed/*",
-    "/pulse/*",
-    "/trope-pairs",
-    "/trope-pairs/*",
-    "/booktok-hashtags",
-    "/booktok-hashtags/*",
-    "/trope-demand",
-    "/trope-demand/*",
-    "/trending",
-    "/trending/*"
+    "/*"
   ],
   "exclude": [
-    "/pulse/",
-    "/pulse/index.html"
+    "/assets/*",
+    "/social/*",
+    "/partners/*",
+    "/tools/*",
+    "/trend-radar/docs/*",
+    "/api/*",
+    "/cdn-cgi/*",
+    "/favicon.ico",
+    "/robots.txt",
+    "/sitemap.xml",
+    "/llms.txt",
+    "/chg-deals-promo.js",
+    "/f671a872a86066d97f4b310c7c9f16fc.txt"
   ]
 }
