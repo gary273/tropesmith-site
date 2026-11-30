@@ -32,6 +32,14 @@
   function writeConsent(v) {
     try { localStorage.setItem(CONSENT_KEY, v); } catch (e) {}
   }
+  // TS-1201: the same choice as a first-party cookie, so the server can leave the Ahrefs, Cloudflare and page-counter
+  // tags out of the page for a UK/EEA visitor who has not said yes. 'yes' | 'no'.
+  function writeCookie(v) {
+    try { document.cookie = 'ts_consent=' + v + ';max-age=31536000;path=/;secure;samesite=lax'; } catch (e) {}
+  }
+  function cookieIs(v) {
+    try { return (';' + document.cookie.replace(/\s/g, '')).indexOf(';ts_consent=' + v) >= 0; } catch (e) { return false; }
+  }
 
   var gaLoaded = false;
   function loadGA() {
@@ -131,8 +139,8 @@
     bar.setAttribute('aria-label', 'Cookie consent');
     bar.innerHTML =
       '<div class="ts-consent-inner">' +
-        '<p class="ts-consent-text">We use Google Analytics and the Meta Pixel to understand how the site is used. ' +
-          'Both load only if you accept; Ahrefs counts page views without cookies. ' +
+        '<p class="ts-consent-text">We use Google Analytics, the Meta Pixel and PostHog only if you accept. ' +
+          'Ahrefs, Cloudflare and our own page counter count page views; in the UK and EEA they also wait for your yes. ' +
           '<a href="/privacy/">Privacy policy</a>.</p>' +
         '<div class="ts-consent-btns">' +
           '<button type="button" id="ts-consent-decline" class="ts-consent-btn ts-consent-decline">Decline</button>' +
@@ -165,11 +173,13 @@
 
     bar.querySelector('#ts-consent-accept').addEventListener('click', function () {
       writeConsent('granted');
+      writeCookie('yes');
       grantConsent();
       close();
     });
     bar.querySelector('#ts-consent-decline').addEventListener('click', function () {
       writeConsent('denied');
+      writeCookie('no');
       close();
     });
 
@@ -179,8 +189,10 @@
   // --- Boot ---
   var consent = readConsent();
   if (consent === 'granted') {
+    if (!cookieIs('yes')) writeCookie('yes');
     grantConsent();
   } else if (consent === 'denied') {
+    if (!cookieIs('no')) writeCookie('no');
     // stay off
   } else {
     if (document.readyState === 'loading') {

@@ -5,6 +5,8 @@
  * ============================================================ */
 (function () {
   'use strict';
+  // TS-1201: declined anywhere in the world (banner writes ts_consent=no) = no ids, no events, nothing sent.
+  try { if (/(?:^|;\s*)ts_consent=no(?:;|$)/.test(document.cookie)) return; } catch (_) {}
   var ENDPOINT = '/api/functions/v1/page-event';
   var FLUSH_INTERVAL_MS = 2000;
   var SCROLL_MILESTONES = [25, 50, 75, 100];
