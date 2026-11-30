@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- TS-1292: FIRST script on the page. Takes the mailed link's values (email, lane, expiry, token) and cleans them out of the address before any other script runs, so no visitor counter can read them. -->
+<script>(function(){try{var K=["e","l","x","t"],s=new URLSearchParams(location.search),h=new URLSearchParams((location.hash||"").replace(/^#/,""));
+if(!K.some(function(k){return s.has(k)||h.has(k);}))return;var src=K.some(function(k){return s.has(k);})?s:h,q={};K.forEach(function(k){q[k]=src.get(k)||"";});
+K.forEach(function(k){s.delete(k);h.delete(k);});var a=s.toString(),b=h.toString();window.__tsRRLink=q;history.replaceState(null,"",location.pathname+(a?"?"+a:"")+(b?"#"+b:""));}catch(e){}})();</script>
 <!-- Meta Pixel Code -->
 <script>
 /* TS-1066: consent-gated. fbevents.js loads only after the visitor accepts cookies
@@ -339,22 +343,20 @@ fbq('init','1319927140123427');fbq('init','1834142944697507');fbq('track','PageV
     }).catch(function(){ btn.disabled=false; btn.textContent="Email me the link"; err.textContent="Network error — please try again."; err.style.display="block"; });
   });
 
-  // a click on the emailed link (?e=&l=&x=&t=): the full list is drawn only from a verified answer; the link parameters leave the address bar once the server has answered
+  // a click on the emailed link: the first script in <head> already took the values and cleaned the address; the full list is drawn only from a verified answer
   (function(){
-    var K=["e","l","x","t"], s=new URLSearchParams(location.search), h=new URLSearchParams((location.hash||"").replace(/^#/,""));
-    var src=K.some(function(k){return s.has(k);})?s:h, q={}; K.forEach(function(k){q[k]=src.get(k)||"";});
-    if(!K.some(function(k){return q[k];})) return;
-    function strip(){ K.forEach(function(k){s.delete(k);h.delete(k);}); var a=s.toString(), b=h.toString(); try{history.replaceState(null,"",location.pathname+(a?"?"+a:"")+(b?"#"+b:""));}catch(e){} }
+    var q=window.__tsRRLink; window.__tsRRLink=null;
+    if(!q||!(q.e||q.l||q.x||q.t)) return;
     function fail(m){ err.textContent=m; err.style.display="block"; }
-    if(!(q.e&&q.l&&q.x&&q.t)){ strip(); fail("This link is not valid. Please open the link exactly as it appears in the email."); return; }
+    if(!(q.e&&q.l&&q.x&&q.t)){ fail("This link is not valid. Please open the link exactly as it appears in the email."); return; }
     curLane=q.l; spinner.classList.add("on");
-    post({lane:q.l,email:q.e,x:q.x,t:q.t}).then(function(d){ spinner.classList.remove("on"); strip();
+    post({lane:q.l,email:q.e,x:q.x,t:q.t}).then(function(d){ spinner.classList.remove("on");
       if(d.error){ fail(d.error); return; }
       if(d.full!==true||!Array.isArray(d.dealbreakers)){ fail("Something went wrong — please try again."); return; }
       $("rlane").textContent="What makes readers put down "+d.lane;
       $("rbasis").textContent="From "+(d.lane_reviews||0).toLocaleString()+" reviews in this lane";
       results.style.display="block"; renderFull(d); results.scrollIntoView({behavior:"smooth",block:"start"});
-    }).catch(function(){ spinner.classList.remove("on"); fail("Network error — please reload this page to try again."); });
+    }).catch(function(){ spinner.classList.remove("on"); fail("Network error — please open the link in the email again."); });
   })();
 })();
 </script>
