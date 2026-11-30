@@ -170,16 +170,17 @@ export function addGateScripts(html, wantBanner) {
 	return html + tags;
 }
 
-/* A full page (has a head or body) that does not carry the banner script yet, and is not an embed widget framed on other sites. */
-export function needsBanner(html, pathname) {
-	if (/^\/embed(\/|$)/i.test(pathname)) return false;
+/* A full page (has a head or body) that does not carry the banner script yet. An embed widget loaded INSIDE a frame on another site gets none
+   (nothing is measured there: every tracker is stripped); opened as a page of its own it gets the banner like every page. */
+export function needsBanner(html, pathname, dest) {
+	if (/^\/embed(\/|$)/i.test(pathname) && /^(?:iframe|frame|embed|object)$/i.test(dest || '')) return false;
 	if (!/<(?:head|body)[\s>]/i.test(html)) return false; // a fragment
 	return !/<script\b[^>]*\bsrc\s*=\s*["']?[^"'\s>]*assets\/analytics\.js/i.test(html); // a real tag: the pixel snippet's comment also names the file
 }
 
-export function gateHtml(html, pathname) {
+export function gateHtml(html, pathname, dest) {
 	const s = stripTrackers(html);
-	const wantBanner = needsBanner(s.html, pathname);
+	const wantBanner = needsBanner(s.html, pathname, dest);
 	let out = neutralise(s.html);
 	out = addGateScripts(out, wantBanner);
 	return { html: out, removed: s.removed, banner: wantBanner };
@@ -293,7 +294,7 @@ export async function onRequest(context) {
 		const text = await res.text(); // read once; everything below works on this string
 		let out = null;
 		try {
-			out = gateHtml(text, pathname).html;
+			out = gateHtml(text, pathname, request.headers.get('sec-fetch-dest')).html;
 		} catch (_e) {
 			try {
 				out = crudeGate(text);
