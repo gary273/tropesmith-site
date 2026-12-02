@@ -19,6 +19,7 @@
 
 import { PAIRS as TP_PAIRS, TROPES as TP_TROPES, LANE_NAMES as TP_LANES, AS_OF as TP_AS_OF } from '../trope-pairs/data.js';
 import { TAGS as BT_TAGS, LANE_NAMES as BT_LANES, AS_OF as BT_AS_OF } from '../booktok-hashtags/data.js';
+import { EMBED_JS as CYT_EMBED_JS } from '../check-your-trope/embed.js';
 
 const EDGE = 'https://vsbytdonbuwrrlmwteaw.supabase.co/functions/v1/lane-score';
 const STATS = 'https://vsbytdonbuwrrlmwteaw.supabase.co/functions/v1/public-stats';
@@ -251,6 +252,11 @@ export async function handle(context) {
 
 	if (!what) {
 		return new Response(docsPage(), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+	}
+
+	/* Check your trope: the one-script embed for coralhart.com and plotprose.com (the form itself lives in an iframe on tropesmith.com). */
+	if (what === 'check-your-trope.js') {
+		return new Response(CYT_EMBED_JS, { headers: Object.assign({ 'content-type': 'application/javascript; charset=utf-8' }, common) });
 	}
 
 	/* IN-0790 */
