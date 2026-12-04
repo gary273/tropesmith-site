@@ -16,6 +16,15 @@
   ! X-Frame-Options
   Content-Security-Policy: frame-ancestors 'self' https://plotprose.com https://www.plotprose.com https://coralhart.com https://www.coralhart.com
 
+# Check your trope: only the embed page is framed, and only by the two sister sites (the function also sets this CSP; this line removes the site-wide X-Frame-Options for it).
+/check-your-trope/embed/*
+  ! X-Frame-Options
+  Content-Security-Policy: frame-ancestors 'self' https://plotprose.com https://www.plotprose.com https://coralhart.com https://www.coralhart.com
+
+/check-your-trope/embed
+  ! X-Frame-Options
+  Content-Security-Policy: frame-ancestors 'self' https://plotprose.com https://www.plotprose.com https://coralhart.com https://www.coralhart.com
+
 # The Live Board embed is meant to be framed by anyone (IN-0778) — the attribution
 # link inside it is the licence.
 /embed/*
