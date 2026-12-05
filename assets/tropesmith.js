@@ -23,8 +23,14 @@
   // Captures ?utm_source / ?utm_medium / ?utm_campaign / ?utm_content / ?utm_term
   // on every page load and persists to localStorage so the attribution survives
   // the navigation from a marketing link to /intake/.
+  // the TS-1201 gate marks every page it serves a held visitor with <script data-ts-consent-gate>; an error reads as held
+  function gated() {
+    try { return !!document.querySelector('script[data-ts-consent-gate]'); } catch (e) { return true; }
+  }
   function captureUtm() {
     try {
+      // 5 Dec (buyer source, Head ruling 06:20Z): a visitor the consent gate holds (UK/EEA, no 'yes' yet) keeps nothing until Accept; others as before
+      if (localStorage.getItem('ts_analytics_consent') !== 'granted' && gated()) return;
       const params = new URLSearchParams(window.location.search || '');
       const current = {
         utm_source: params.get('utm_source'),
@@ -52,6 +58,8 @@
   }
   function getUtmForIntake() {
     try {
+      // Head ruling 06:20Z: a visitor the consent gate holds sends no campaign tags or referrer with the intake until Accept; the form itself is unchanged
+      if (localStorage.getItem('ts_analytics_consent') !== 'granted' && gated()) return {};
       const last = JSON.parse(localStorage.getItem('tsm_utm_last') || 'null');
       const first = JSON.parse(localStorage.getItem('tsm_utm_first') || 'null');
       const params = new URLSearchParams(window.location.search || '');
@@ -71,6 +79,24 @@
     }
   }
   // Discount-code persistence. ?test_code= (internal comps, e.g. GARYTEST) and
+  // BUYER SOURCE (5 Dec 2026): what the checkout copies into the Stripe metadata. The source fields come ONLY from the first-visit record that
+  // analytics.js writes after the visitor accepted; no record (not accepted, declined, or visited before this change) = no source fields.
+  // 'consent' (granted | denied | unset) is always sent, so a sale without a source reads 'not measured (no consent)', never 'direct' (Head ruling 04:56Z).
+  function getCheckoutAttribution() {
+    let consent = 'unset';
+    try { const c = localStorage.getItem('ts_analytics_consent'); if (c === 'granted' || c === 'denied') consent = c; } catch (e) {}
+    const g = gated();  // a held visitor sends a source only after Accept; any other visitor unless they declined
+    try {
+      const fv = consent === 'granted' || (!g && consent !== 'denied') ? JSON.parse(localStorage.getItem('tsm_first_visit') || 'null') : null;
+      if (!fv || typeof fv !== 'object' || Array.isArray(fv) || typeof fv.captured_at !== 'string' || !fv.captured_at) return { consent, gated: g };
+      const str = (v) => (typeof v === 'string' && v ? v.slice(0, 100) : undefined);  // a record is only ever plain strings; anything else is dropped
+      return { consent, gated: g, utm_source: str(fv.utm_source), utm_medium: str(fv.utm_medium), utm_campaign: str(fv.utm_campaign),
+        first_referrer_host: str(fv.referrer_host), first_landing_path: str(fv.landing_path) };
+    } catch (e) {
+      return { consent, gated: g };
+    }
+  }
+
   // ?promo= (community codes, e.g. SKOOL25) are only read at checkout time. Persist
   // them to localStorage on page load so the discount survives a magic-link login or
   // navigation away from the entry URL — same first/last-touch idea as UTM above.
@@ -95,7 +121,7 @@
     }
   }
   // Run on every script load
-  captureUtm();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', captureUtm); else captureUtm();
   captureDiscountCodes();
 
   function getStripe() {
@@ -142,7 +168,7 @@
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ product_id: productId, email: email || undefined, map_id: unlockMapId, internal_coupon_code: internalCouponCode, promo_code: promoCode, quantity: quantityOpt })
+        body: JSON.stringify({ product_id: productId, email: email || undefined, map_id: unlockMapId, internal_coupon_code: internalCouponCode, promo_code: promoCode, quantity: quantityOpt, attribution: getCheckoutAttribution() })
       });
 
       if (resp.status === 401) {

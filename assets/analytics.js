@@ -54,6 +54,31 @@
     gtag('config', GA_ID, { anonymize_ip: true });
   }
 
+  // BUYER SOURCE (5 Dec 2026, Head ruling): the first visit is kept ONLY once the visitor has accepted (the same moment GA may load), as the
+  // sending site's host only (never its path or query), the landing path and that page's campaign tags. A sale copies it into its payment details.
+  // Nothing is stored before Accept, or ever after Decline.
+  // Head ruling 06:20Z: only a visitor the TS-1201 gate holds (UK/EEA and unknown places, no 'yes' yet) waits for Accept. The gate puts
+  // <script data-ts-consent-gate> into every page it serves such a visitor (normal and fallback path) and leaves every other page untouched.
+  // Any error reads as gated, so a fault can only keep something from being stored.
+  function gatedPage() {
+    try { return !!document.querySelector('script[data-ts-consent-gate]'); } catch (e) { return true; }
+  }
+  window.tsGatedPage = gatedPage;
+  function recordFirstVisit() {
+    try {
+      if (localStorage.getItem('tsm_first_visit')) return;
+      var bare = function (x) { return String(x || '').toLowerCase().replace(/^www\./, ''); };
+      var host = null;
+      try { if (document.referrer) { var h = new URL(document.referrer).hostname; if (h && bare(h) !== bare(window.location.hostname)) host = h; else return; } } catch (e) { return; }
+      // ^ only an ENTRY page is a first visit: when the visitor came from another page of this site, this page is not where they arrived, so
+      //   nothing is kept (a wrong source is worse than none); the next arrival from outside, or typed in, is recorded instead.
+      var rec = { referrer_host: host, landing_path: window.location.pathname, captured_at: new Date().toISOString() };
+      var q = new URLSearchParams(window.location.search);
+      ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) { var v = q.get(k); if (v) rec[k] = v.slice(0, 100); });
+      localStorage.setItem('tsm_first_visit', JSON.stringify(rec));
+    } catch (e) {}
+  }
+
   function grantConsent() {
     gtag('consent', 'update', {
       ad_storage: 'denied',          // Tropesmith runs no ads
@@ -61,6 +86,7 @@
       ad_personalization: 'denied',
       analytics_storage: 'granted'
     });
+    recordFirstVisit();
     loadGA();
     wireConversions();
     // TS-1066: the Meta Pixel is consent-gated too; pages define window.tsMetaPixel.
@@ -195,10 +221,12 @@
     if (!cookieIs('no')) writeCookie('no');
     // stay off
   } else {
+    // not chosen yet: outside the gated set the first visit is kept now (as campaign tags are today); a gated visitor waits for Accept
+    var boot = function () { showBanner(); if (!gatedPage()) recordFirstVisit(); };
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', showBanner);
+      document.addEventListener('DOMContentLoaded', boot);
     } else {
-      showBanner();
+      boot();
     }
   }
 })();
