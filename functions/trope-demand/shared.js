@@ -543,7 +543,7 @@ function indexBody() {
 <h1>The Trope Demand Checker</h1>
 <p class="lede">Pick your genre and a trope. We tell you how many times readers mention it, what share of the genre that is, and whether its share of the genre went up or down between the last two twelve-week bands &mdash; counted from ${floorNum(CORPUS.signals_floor)} demand-signal records, not guessed. ${num(CORPUS.readouts)} trope-and-genre readouts across ${num(CORPUS.lanes_published)} genres.</p>
 ${picker(LANE_IDS[0], (laneRows(LANE_IDS[0])[0] || [''])[0])}
-<div class="grid">
+<style id="ts-statcards-1205">@media(min-width:900px){#ts-statcards-1205 + .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}</style><div class="grid">
 <div class="cell"><span class="t">Demand-signal records held</span><span class="b">${floorNum(CORPUS.signals_floor)}</span><span class="s">rows parsed from reviews, comments and posts</span></div>
 <div class="cell"><span class="t">Mentions counted in this window</span><span class="b">${num(CORPUS.mentions_counted)}</span><span class="s">${WIN.weeks} weeks, ${esc(WFROM)} to ${esc(WIN.to)}</span></div>
 <div class="cell"><span class="t">Tropes in our taxonomy</span><span class="b">${num(CORPUS.tropes_taxonomy)}</span><span class="s">canonical only &mdash; no raw scrape labels</span></div>
