@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* TS-1208QUERY: the sign-in token leaves the address before anything else on this page runs (the Meta block below reads the address at load);
+   the page script reads this one in-memory copy. Nothing is stored: a reload finds a clean address and asks for a new link (the token is single-use). */
+(function(){try{window.__tsVerifyQ=location.search;if(location.search)history.replaceState(null,'',location.pathname+location.hash);}catch(e){window.__tsVerifyQ=location.search;}})();
+</script>
 <!-- Meta Pixel Code -->
 <script>
 /* TS-1066: consent-gated. fbevents.js loads only after the visitor accepts cookies
@@ -82,7 +86,7 @@ fbq('init','1319927140123427');fbq('init','1834142944697507');fbq('track','PageV
 <script>
 (function () {
   const SUPABASE_URL = '/api';
-  const params = new URLSearchParams(window.location.search);
+  const params = new URLSearchParams(window.__tsVerifyQ !== undefined ? window.__tsVerifyQ : window.location.search);
   const token = (params.get('token') || '').trim();
   const next = params.get('next') || '/library/';
 
