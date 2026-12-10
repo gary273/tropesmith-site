@@ -176,7 +176,7 @@ function pageBody(id) {
 <div class="eyebrow">Tool &middot; Rebuilt nightly from the lane trend table &middot; No card needed</div>
 <h1>Which tropes should your next ${esc(lanePhrase(ln))} lean into?</h1>
 <p class="lede">The latest month of the ${esc(ln)} trend table holds ${num(d.month_total_mentions)} main-trope tags on demand signals. Baked from the lane trend table on ${esc(AS_OF)}. ${LAG_NOTE}</p>
-<div class="cta-row"><a class="btn" href="/intake/?subgenre=${esc(id)}">Build my Map &rarr;</a></div>
+<div class="cta-row"><a class="btn" href="/intake/?subgenre=${esc(id)}">Build my Map &mdash; $15 &rarr;</a></div>
 ${lanePicker(id)}
 ${opportunityCard(id)}
 ${leadForm(id)}
@@ -191,7 +191,7 @@ function indexBody() {
 <div class="eyebrow">Tool &middot; Rebuilt nightly from the lane trend table &middot; No card needed</div>
 <h1>Which tropes should your next romance actually lean into?</h1>
 <p class="lede">Pick your subgenre and get a read: the tropes with the most demand signals in the latest month of the lane trend table, and the tropes near the top of the lane's ranking by likes and upvotes. Each lane page says which date its counts and ranks are from.</p>
-<div class="cta-row"><a class="btn" href="/intake/">Build my Map &rarr;</a></div>
+<div class="cta-row"><a class="btn" href="/intake/">Build my Map &mdash; $15 &rarr;</a></div>
 ${lanePicker('')}
 <p class="note">Pick a subgenre above to see its read.</p>
 ${leadForm('')}
