@@ -78,7 +78,9 @@ pre.embed{background:#141636;color:#e8e5ff;border-radius:12px;padding:14px 16px;
 .foot a{color:#6D28D9;text-decoration:none}
 @media(max-width:640px){.lanes{columns:1}h1{font-size:27px}}`;
 
-export function head(title, desc, canonical, ld) {
+const DESK_HEADER = '<header class="desk-header" id="desk-header"><div class="in"><a class="desk-brand" href="/" aria-label="Tropesmith home"><img class="desk-logo" src="https://r2-media-server.plotprose-scraper.workers.dev/tropesmith-assets/logo-header.png" alt="Tropesmith" width="181" height="128"></a><nav class="desk-nav" aria-label="Main"><a href="/free-tools/">Tools</a><a href="/sample/">Sample Maps</a><a href="/trend-radar/">Trend Radar</a><a href="/pricing/">Pricing</a><a href="/blog/">Blog</a><a href="/login/">Sign in</a><a class="desk-btn" href="/intake/">Build my Map &middot; $15</a></nav><button class="desk-menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="desk-header"><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M1 1h18M1 7h18M1 13h18" stroke="#1B1633" stroke-width="2.2" stroke-linecap="round"/></svg></button></div></header><script>(function(){var h=document.getElementById("desk-header");if(!h)return;var b=h.querySelector(".desk-menu");b&&b.addEventListener("click",function(){var o=h.classList.toggle("open");b.setAttribute("aria-expanded",o?"true":"false");});})();</script>';
+
+export function head(title, desc, canonical, ld, desk) {
 	return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
@@ -92,8 +94,8 @@ export function head(title, desc, canonical, ld) {
 <link rel="icon" type="image/png" href="https://r2-media-server.plotprose-scraper.workers.dev/tropesmith-assets/logo-icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 ${ld.map((o) => '<script type="application/ld+json">' + JSON.stringify(o).replace(/</g, '\\u003c') + '</script>').join('\n')}
-<style>${CSS}</style>${TS_PX_TAG}${TS_PH_TAG}</head><body>
-<div class="topnav"><div class="in">
+<style>${CSS}</style>${desk ? '<link rel="stylesheet" href="/assets/desk.css?v=20261021a" data-desk-theme>' : ''}${TS_PX_TAG}${TS_PH_TAG}</head><body${desk ? ' class="desk-on"' : ''}>
+${desk ? DESK_HEADER : ''}<div class="topnav"><div class="in">
 <a href="/"><img src="https://r2-media-server.plotprose-scraper.workers.dev/tropesmith-assets/logo-header.png" alt="Tropesmith"></a>
 <nav><a href="/free-tools/">Tools</a><a href="/finder/">Opportunity Finder</a><a href="/trending/">Trope check</a><a href="/reader-demand/">Demand Signals</a><a href="/pricing/">Pricing</a><a class="cta" href="/intake/">Build my Map &rarr;</a></nav>
 </div></div>`;

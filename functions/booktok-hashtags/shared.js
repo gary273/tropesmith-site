@@ -223,11 +223,13 @@ function indexPage() {
 			'BookTok Hashtag Picker - which hashtags carry the most book activity | Tropesmith',
 			N_SHOWN + ' ranked BookTok hashtags (of ' + N_SCANNED + ' scanned), ranked by their share of the on-tag BookTok videos we sampled in a dated scan: pick hashtags on measured activity, not on guesswork. No sign-up.',
 			canonical,
-			ld
+			ld,
+			true
 		) +
 		`<div class="wrap">
 <div class="eyebrow">Tool &middot; Dated snapshot &middot; No account</div>
 <h1>BookTok Hashtag Picker</h1>
+<div class="cta-row" style="text-align:center;margin:26px 0"><a class="btn btn-primary" href="/intake/">Build my Map &mdash; $15 &rarr;</a></div>
 <p class="lede">Everyone tells authors to &ldquo;use BookTok hashtags&rdquo;. Nobody tells them which ones are full of actual book content. We scan book hashtags and, for each one, count the videos in our sample that are really on that hashtag &mdash; then rank each hashtag by its share of all the on-tag videos we sampled, so you can see which tags carry the most BookTok activity as a measured number instead of folklore. ${num(N_SCANNED)} hashtags have been scanned; the ${num(N_SHOWN)} ranked below have a scan from the on-tag filter that began on 6 October 2026, and older scans are shown with their date but not ranked. Every figure below is a snapshot with its own scan date.</p>
 <div class="grid">
 <div class="cell"><span class="t">Hashtags ranked</span><span class="b">${num(N_SHOWN)}</span><span class="s">of ${num(N_SCANNED)} scanned (scans from 6 October 2026 onwards)</span></div>
