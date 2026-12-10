@@ -95,6 +95,9 @@ function cleanReason(r) {
 	return String(r == null ? '' : r)
 		.split(/(?<=[.)])\s+/)
 		.filter((s) => !/un[m]et|\bsurg(?:e|es|ing)\b|\bris[i]ng\b|trend[i]ng|right[ ]now|moment[u]m/i.test(s))
+		/* TS-1209MONEY2: what a title makes per month is not published (no dollar figure per month, no earn/income/revenue wording from the engine's text) */
+		.filter((s) => !/\bearn\w*|\bincome\b|\brevenue\b|\/\s*mo(?:nth)?\b|\b(?:per|a|each|every) month\b|\bmonthly\b/i.test(s))
+		.map((s) => (s.trim() === 'Strong demand signals.' ? 'Strong demand signals in this lane.' : s))
 		.join(' ')
 		.trim();
 }
@@ -352,7 +355,7 @@ function laneScoreCollectionDataset() {
 		publisher: ORG,
 		keywords: ['lane score', 'subgenre opportunity', 'demand signals', 'Kindle Unlimited', 'book market data'],
 		measurementTechnique:
-			'Counted from the Tropesmith corpus: Goodreads reviews and shelf signals, parsed demand signals, BookTok video metadata and Amazon category economics, aggregated per subgenre lane. Counted rows, except revenue, which is modelled from sales rank.',
+			'Counted from the Tropesmith corpus: Goodreads reviews and shelf signals, parsed demand signals, BookTok video metadata and Amazon category economics, aggregated per subgenre lane. Counted rows, except sales figures, which are modelled from sales rank.',
 		/* No hasPart[]: listing each lane as a bare {'@type':'Dataset', name, url} would mint
 		   one more Dataset node per lane with no description and no creator - the very defect this
 		   fixes. The index page's ItemList already enumerates every lane. */
@@ -426,7 +429,7 @@ function indexPage(stats) {
 <h2>Pick your lane</h2>
 <ul class="lanes">${covered.map((id) => `<li><a href="/lane-score/${esc(id)}">${esc(LANES[id][0])}</a></li>`).join('')}</ul>
 <h2>How the score is built</h2>
-<p>Every lane score is composed from engines that already run nightly: relative opportunity across every covered lane, the absolute greenlight board used by the Opportunity Finder, the reader heat-expectation profile, and the length/series sweet spot. Nothing here is an opinion or an estimate typed in by hand &mdash; each number is counted from the corpus below (revenue is modelled from sales rank) and moves when the corpus moves.</p>
+<p>Every lane score is composed from engines that already run nightly: relative opportunity across every covered lane, the absolute greenlight board used by the Opportunity Finder, the reader heat-expectation profile, and the length/series sweet spot. Nothing here is an opinion or an estimate typed in by hand &mdash; each number is counted from the corpus below (sales figures are modelled from sales rank) and moves when the corpus moves.</p>
 <div class="grid">
 <div class="cell"><span class="t">Reviews read</span><span class="b">${num(s.reviews_analyzed) || '&mdash;'}</span><span class="s">Goodreads reviews held</span></div>
 <div class="cell"><span class="t">Demand-signal records</span><span class="b">${num(s.demand_signals_analyzed) || '&mdash;'}</span><span class="s">from reviews, comments and posts</span></div>
@@ -467,7 +470,6 @@ function lanePage(lane, name, d, stats, hasMarket) {
 	pv('Opportunity rank', o.rank, 'rank', 'Rank of ' + (o.of || '') + ' scored lanes');
 	pv('Greenlight score', g.score, 'score 0-100', 'Absolute greenlight score, band: ' + (g.band || 'n/a'));
 	pv('Demand signals logged, last 30 days', e.demand_30d, 'signals', 'Demand signals Tropesmith logged for this lane in the last 30 days (counted when read, not when posted)');
-	pv('Top-title monthly revenue', e.top_title_monthly_usd, 'USD/month', 'Modelled ceiling for a chart-topping title in this lane');
 	pv('Typical list price', e.typical_price_usd, 'USD', 'Median list price of titles in this lane');
 	pv('Kindle Unlimited share', e.kindle_unlimited_pct, 'percent', 'Share of titles in this lane enrolled in Kindle Unlimited');
 	pv('Heat sample size', h.n, 'titles', 'Titles behind the reader heat-expectation mix');
@@ -555,10 +557,6 @@ function lanePage(lane, name, d, stats, hasMarket) {
 		cells.push(
 			`<div class="cell"><span class="t">Typical list price</span><span class="b">${usd(e.typical_price_usd)}</span><span class="s">${e.kindle_unlimited_pct != null ? e.kindle_unlimited_pct + '% of the lane is in Kindle Unlimited' : 'median across the lane'}</span></div>`
 		);
-	if (e.top_title_monthly_usd != null)
-		cells.push(
-			`<div class="cell"><span class="t">Chart-topper ceiling</span><span class="b">${usd(e.top_title_monthly_usd)}</span><span class="s">per month, modelled at ${usd(e.typical_price_usd) || 'list price'}</span></div>`
-		);
 
 	let heatTable = '';
 	if (h.distribution && h.distribution.length) {
@@ -603,7 +601,7 @@ ${
 		? `<h2>Where the score comes from</h2>
 <table><thead><tr><th>Component</th><th>Percentile among scored lanes</th></tr></thead><tbody>
 <tr><td>Demand signals logged (all time)</td><td>${ordinal(o.demand_pctl * 100)}</td></tr>
-<tr><td>Revenue (modelled)</td><td>${ordinal(o.revenue_pctl * 100)}</td></tr>
+<tr><td>Estimated sales (modelled)</td><td>${ordinal(o.revenue_pctl * 100)}</td></tr>
 <tr><td>Fewer titles linked to the lane than other lanes</td><td>${ordinal(o.scarcity_pctl * 100)}</td></tr>
 <tr><td>Top-100 chart turnover (where the lane is charted)</td><td>${ordinal(o.momentum_pctl * 100)}</td></tr>
 </tbody></table>`
@@ -612,7 +610,7 @@ ${
 ${heatTable}
 ${lenBlock}
 <h2>How this number is measured</h2>
-<p>Counted from the Tropesmith corpus, and recounted as the corpus grows (revenue figures are modelled from sales rank): ${num(s.reviews_analyzed) || 'millions of'} Goodreads reviews, ${num(s.shelf_signals_analyzed) || 'over a million'} shelf signals, ${num(s.demand_signals_analyzed) || 'over a million'} demand-signal records and ${num(s.booktok_videos_analyzed) || 'tens of thousands of'} BookTok videos, across ${num(s.books_analyzed) || 'thousands of'} trope-tagged titles and ${num(s.tropes_tracked) || 'thousands of'} distinct tropes in ${num(s.romance_lanes_tracked) || '138'} demand lanes. The raw response for this lane is available as <a href="${esc(canonical)}?format=json">JSON</a>.</p>
+<p>Counted from the Tropesmith corpus, and recounted as the corpus grows (sales figures are modelled from sales rank): ${num(s.reviews_analyzed) || 'millions of'} Goodreads reviews, ${num(s.shelf_signals_analyzed) || 'over a million'} shelf signals, ${num(s.demand_signals_analyzed) || 'over a million'} demand-signal records and ${num(s.booktok_videos_analyzed) || 'tens of thousands of'} BookTok videos, across ${num(s.books_analyzed) || 'thousands of'} trope-tagged titles and ${num(s.tropes_tracked) || 'thousands of'} distinct tropes in ${num(s.romance_lanes_tracked) || '138'} demand lanes. The raw response for this lane is available as <a href="${esc(canonical)}?format=json">JSON</a>.</p>
 ${embedBlock(lane)}
 ${tieBack(tropeLink(lane) + (hasMarket ? `<li><a href="/market/${esc(marketSlug(lane))}/">${esc(name)} market snapshot</a> &mdash; price, Kindle Unlimited share, entrants and top tropes for this exact lane.</li>` : ''))}
 <div class="cta-row"><a class="btn" href="/intake/">Build my ${esc(name)} Map &rarr;</a> &nbsp; <a href="/pricing/">See pricing</a> &nbsp; <a href="/lane-score/">All lane scores</a></div>
