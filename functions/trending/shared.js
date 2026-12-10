@@ -176,10 +176,11 @@ function pageBody(id) {
 <div class="eyebrow">Tool &middot; Rebuilt nightly from the lane trend table &middot; No card needed</div>
 <h1>Which tropes should your next ${esc(lanePhrase(ln))} lean into?</h1>
 <p class="lede">The latest month of the ${esc(ln)} trend table holds ${num(d.month_total_mentions)} main-trope tags on demand signals. Baked from the lane trend table on ${esc(AS_OF)}. ${LAG_NOTE}</p>
+<div class="cta-row"><a class="btn" href="/intake/?subgenre=${esc(id)}">Build my Map &rarr;</a></div>
 ${lanePicker(id)}
 ${opportunityCard(id)}
 ${leadForm(id)}
-<div class="cta-row"><a class="btn" href="/intake/">Build my ${esc(ln)} Map &mdash; $15 &rarr;</a> &nbsp; <a href="/sample/">See a real sample &rarr;</a></div>
+<div class="cta-row"><a class="btn" href="/intake/?subgenre=${esc(id)}">Build my ${esc(ln)} Map &mdash; $15 &rarr;</a> &nbsp; <a href="/sample/">See a real sample &rarr;</a></div>
 <h2>What this check does not tell you</h2>
 <p>A high count says a trope is talked about at scale. It does not say how many books already cover it, or whether the angle you would write is one readers want. Check the comp titles on Amazon and in a <a href="/sample/">sample Map</a> before you commit. This is a thin slice of what a full <a href="/how-it-works/">Tropesmith Map</a> does for your specific book.</p>
 </div>`;
