@@ -190,6 +190,7 @@ function indexBody() {
 <div class="eyebrow">Tool &middot; Rebuilt nightly from the lane trend table &middot; No card needed</div>
 <h1>Which tropes should your next romance actually lean into?</h1>
 <p class="lede">Pick your subgenre and get a read: the tropes with the most demand signals in the latest month of the lane trend table, and the tropes near the top of the lane's ranking by likes and upvotes. Each lane page says which date its counts and ranks are from.</p>
+<div class="cta-row"><a class="btn" href="/intake/">Build my Map &rarr;</a></div>
 ${lanePicker('')}
 <p class="note">Pick a subgenre above to see its read.</p>
 ${leadForm('')}
