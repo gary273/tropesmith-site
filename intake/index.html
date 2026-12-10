@@ -474,6 +474,8 @@ fbq('init','1319927140123427');fbq('init','1834142944697507');fbq('track','PageV
       }
       if (res && res.ok && res.needs_credits) {
         // No credits available — send them to buy credits, then come back and build.
+        // TS-1210BRIEFKEEP: keep the brief on this device while they buy the credit; this page resumes it when they come back signed in.
+        try { localStorage.setItem('tsm_pending_intake', JSON.stringify(payload)); } catch (e) {}
         if (wantLB) {
           // TS-0343: they ticked the Live Board; tell them it was not added (it is never carried over, so it cannot come back pre-ticked).
           msg.textContent = 'You need a credit first, so the Live Board was not added. Taking you to add credits; once your Map has started you can add the Live Board from your library.';
@@ -500,6 +502,7 @@ fbq('init','1319927140123427');fbq('init','1834142944697507');fbq('track','PageV
         return;
       }
       if (res && res.ok && res.map_id) {
+        try { localStorage.removeItem('tsm_pending_intake'); } catch (e) {}
         if (wantLB) { startLiveBoard(res.map_id); return; }
         location.href = '/status/?map_id=' + encodeURIComponent(res.map_id);
       } else {
@@ -527,15 +530,47 @@ fbq('init','1319927140123427');fbq('init','1834142944697507');fbq('track','PageV
         // Resume a brief saved before email verification (now signed in → cookie present).
         try {
           var pend = JSON.parse(localStorage.getItem('tsm_pending_intake') || 'null');
-          if (pend && window.Tropesmith && Tropesmith.submitIntake) {
-            localStorage.removeItem('tsm_pending_intake');
+          // TS-1210BRIEFKEEP: the brief stays stored until a Map has really started (it used to be deleted before the re-submit, so a buyer sent to buy a credit came back to an empty form).
+          // Only the signed-in address's own brief is resumed; a brief typed for another address is cleared here (it would otherwise sit in this browser for good and show nothing).
+          // The brief builds by itself ONLY on ?resume=1 (the sign-in link) or when the buyer comes back from paying; on any other visit it is shown as saved with a "Build it now" button, so a credit is never spent without a click.
+          var pendMine = pend && String(pend.email || '').toLowerCase() === String(data.email).toLowerCase();
+          if (pend && !pendMine) { try { localStorage.removeItem('tsm_pending_intake'); localStorage.removeItem('tsm_pending_live_board'); localStorage.removeItem('tsm_pending_claim'); } catch (e) {} }
+          var claimAt = Number(localStorage.getItem('tsm_pending_claim') || 0);
+          if (pendMine && !(claimAt && Date.now() - claimAt < 60000) && window.Tropesmith && Tropesmith.submitIntake) {
             var pendLB = localStorage.getItem('tsm_pending_live_board') === '1';
-            localStorage.removeItem('tsm_pending_live_board');
-            if (msg) { msg.textContent = 'Email confirmed — building your Map…'; msg.classList.remove('err'); }
-            Tropesmith.submitIntake(pend).then(function(r){
-              if (r && r.ok && r.map_id) { if (pendLB) startLiveBoard(r.map_id); else location.href = '/status/?map_id=' + encodeURIComponent(r.map_id); }
-              else if (r && r.ok && r.needs_credits) location.href = '/pricing/?need=1';
-            }).catch(function(){});
+            var cameBack = !!fromSession || /\/order-complete\//.test(document.referrer || '');
+            var tries = 0;
+            var stopClaim = function () { try { localStorage.removeItem('tsm_pending_claim'); } catch (e) {} if (btn) btn.disabled = false; };
+            var resumeBrief = function () {
+              tries++;
+              if (btn) btn.disabled = true;
+              try { localStorage.setItem('tsm_pending_claim', String(Date.now())); } catch (e) {}
+              Tropesmith.submitIntake(pend).then(function(r){
+                if (r && r.ok && r.map_id) {
+                  try { localStorage.removeItem('tsm_pending_intake'); localStorage.removeItem('tsm_pending_live_board'); } catch (e) {}
+                  stopClaim();
+                  if (btn) btn.disabled = true;
+                  if (pendLB) startLiveBoard(r.map_id); else location.href = '/status/?map_id=' + encodeURIComponent(r.map_id);
+                } else if (r && r.ok && r.needs_credits) {
+                  try { localStorage.removeItem('tsm_pending_live_board'); } catch (e) {}
+                  if (cameBack && tries < 6) { if (msg) msg.textContent = 'Payment received — your credit is landing, one moment…'; setTimeout(resumeBrief, 4000); return; }
+                  stopClaim();
+                  if (params.get('resume') === '1') location.href = '/pricing/?need=1';
+                  else if (msg) {
+                    var buy = document.createElement('a'); buy.href = '/pricing/?need=1'; buy.textContent = 'add a credit';
+                    msg.textContent = 'Your brief is saved. You need one credit to build it: '; msg.appendChild(buy); msg.appendChild(document.createTextNode(', then come back here.'));
+                  }
+                } else stopClaim();
+              }).catch(stopClaim);
+            };
+            if (params.get('resume') === '1' || cameBack) {
+              if (msg) { msg.textContent = 'Email confirmed — building your Map…'; msg.classList.remove('err'); }
+              resumeBrief();
+            } else if (msg) {
+              var go = document.createElement('button'); go.type = 'button'; go.id = 'tsm-build-saved'; go.className = 'btn btn-primary'; go.textContent = 'Build it now';
+              go.addEventListener('click', function () { go.disabled = true; msg.textContent = 'Building your Map…'; msg.classList.remove('err'); resumeBrief(); });
+              msg.classList.remove('err'); msg.textContent = 'Your saved brief is ready. '; msg.appendChild(go);
+            }
           }
         } catch (e) {}
       }
