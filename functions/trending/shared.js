@@ -194,6 +194,7 @@ function indexBody() {
 <div class="cta-row"><a class="btn" href="/intake/">Build my Map &mdash; $15 &rarr;</a></div>
 ${lanePicker('')}
 <p class="note">Pick a subgenre above to see its read.</p>
+<p class="note">One trope on its own: <a href="/fake-dating-trope/">Fake dating trope</a></p>
 ${leadForm('')}
 </div>`;
 }
