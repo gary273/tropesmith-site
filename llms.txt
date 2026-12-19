@@ -17,6 +17,7 @@ These are our own measurements from our own collection. They are not licensed fr
 - https://tropesmith.com/romance-tropes/ : Romance tropes pillar — every major trope with its demand-signal counts
 - https://tropesmith.com/reader-demand/ : Demand signals by subgenre lane (open to everyone)
 - https://tropesmith.com/trope-demand/ : Trope Demand Checker — pick a genre and a trope, see demand-signal counts, rank and change in share (open to everyone)
+- https://tropesmith.com/book-settings/ : Book Settings Checker — type a setting, see demand-signal counts, share of the lane and rank by genre lane (open to everyone)
 - https://tropesmith.com/market/ : Book market snapshots by subgenre (dated)
 - https://tropesmith.com/free-tools/ : Every Tropesmith tool — trope pairs, BookTok hashtags, lane score, category checker and more
 - https://tropesmith.com/booktok-books/ : BookTok books data page
