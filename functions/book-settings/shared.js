@@ -1,7 +1,7 @@
 /**
  * TS-0628b: BOOK SETTINGS, COUNTED BY GENRE (tropesmith.com/book-settings/).
  *
- * Type a setting; see, per genre lane, how many reader demand signals name it, its share of that lane's signals that name
+ * Type a setting; see, per genre lane, how many demand signals name it, its share of that lane's signals that name
  * any setting, and its rank among that lane's settings. Demand only: there is no supply-by-setting table, and the page says so.
  *
  * Same three load-bearing rules as the Trope Demand Checker (functions/trope-demand/shared.js):
@@ -25,8 +25,8 @@ const MAX_AGE_DAYS = 3;
 const THIN = 50;
 const MAX_LANES_SHOWN = 12;
 const MAX_TAGS_PER_LANE = 4;
-const TITLE = 'Book Settings Readers Ask For, Counted by Genre | TropeSmith';
-const DESC = 'Look up a setting (small town, Scotland, Paris, ranch) and see which genre lanes readers ask for it in, how many demand signals name it and its rank.';
+const TITLE = 'Book Settings by Genre, Counted from Demand Signals | TropeSmith';
+const DESC = 'Look up a setting (small town, Scotland, Paris, ranch) and see, for each genre lane, how many demand signals name it and its rank.';
 const H1 = 'Where Does Your Setting Live? Book Settings, Counted by Genre';
 
 const LANE_IDS = Object.keys(SET);
@@ -152,7 +152,7 @@ function faqHtml() {
 function ld() {
 	return [
 		app({ url: URL_, name: 'Book Settings, Counted by Genre', description: DESC, asOf: META.as_of,
-			featureList: ['Reader demand signals naming a setting, per genre lane', 'Share of each lane\'s setting signals', 'Rank among that lane\'s settings', 'Works without JavaScript'] }),
+			featureList: ['Demand signals naming a setting, per genre lane', 'Share of each lane\'s setting signals', 'Rank among that lane\'s settings', 'Works without JavaScript'] }),
 		breadcrumb('Book Settings, Counted by Genre', URL_),
 		{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f[0], acceptedAnswer: { '@type': 'Answer', text: f[1] } })) }
 	];
@@ -188,7 +188,7 @@ export async function handle(context) {
 	const body = `<div class="wrap">
 <div class="eyebrow">Tool &middot; No card needed &middot; counted on ${esc(META.as_of)}${META.fixture ? ' &middot; TEST DATA' : ''}</div>
 <h1>${esc(H1)}</h1>
-<p class="lede">A setting lives where readers ask for it. Type a setting to see, for each genre lane, how many reader demand signals name it, its share of the signals in that lane that name any setting, and its rank among that lane's settings.</p>
+<p class="lede">Each genre lane has its own settings. Type a setting to see, for each genre lane, how many demand signals name it, its share of the signals in that lane that name any setting, and its rank among that lane's settings.</p>
 ${form(typed)}
 ${r ? resultBlock(typed, r) : ''}
 ${howTo()}
