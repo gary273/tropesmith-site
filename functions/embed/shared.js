@@ -18,6 +18,7 @@
  */
 
 import { PAIRS as TP_PAIRS, TROPES as TP_TROPES, LANE_NAMES as TP_LANES, AS_OF as TP_AS_OF } from '../trope-pairs/data.js';
+import { MIN_TITLES as TP_MIN, enough as tpEnough, bySignals as tpBySignals } from '../trope-pairs/shared.js';
 import { TAGS as BT_TAGS, LANE_NAMES as BT_LANES, AS_OF as BT_AS_OF } from '../booktok-hashtags/data.js';
 
 const EDGE = 'https://vsbytdonbuwrrlmwteaw.supabase.co/functions/v1/lane-score';
@@ -153,21 +154,19 @@ function wRow(left, right, note, theme) {
 
 function tropePairsCard(lane, theme) {
 	const rows = TP_PAIRS[lane] || [];
-	const scored = rows
-		.slice()
-		.sort((a, b) => (b[3] === 0 ? Infinity : b[2] / b[3]) - (a[3] === 0 ? Infinity : a[2] / a[3]))
-		.slice(0, 5);
+	const scored = rows.filter(tpEnough).sort(tpBySignals).slice(0, 5);
 	const name = TP_LANES[lane] || lane;
 	const href = SITE + '/trope-pairs/' + encodeURIComponent(lane) + '?utm_source=embed&utm_medium=widget&utm_campaign=trope-pairs';
 	const html = scored
 		.map((p) => {
 			const a = TP_TROPES[p[0]] || p[0];
 			const b = TP_TROPES[p[1]] || p[1];
-			const note = p[3] === 0 ? 'no tagged title carries both' : p[3] + ' tagged title' + (p[3] === 1 ? '' : 's') + ' carry both';
+			const note = p[3] + ' tagged titles carry both, all genres';
 			return wRow(a + ' + ' + b, num(p[2]) + ' signals', note, theme);
 		})
 		.join('');
-	return shell(name + ' — trope pairings in reader reviews', 'Trope pairings · counted', html, href, 'counted ' + TP_AS_OF, theme);
+	const none = `<div style="padding:14px 12px;font:400 13px/1.6 system-ui,sans-serif;color:${theme === 'dark' ? '#b3aad6' : '#5b4a59'}">No pairing in this lane has ${TP_MIN} or more tagged titles, so none is shown as a lead.</div>`;
+	return shell(name + ' — trope pairings in reader reviews', 'Trope pairings · counted', html || none, href, 'counted ' + TP_AS_OF, theme).replace('border-radius:16px', 'border-radius:0');
 }
 
 function booktokCard(lane, theme) {
