@@ -263,6 +263,16 @@ fbq('init','1319927140123427');fbq('init','1834142944697507');fbq('track','PageV
 </script>
 
 <script>
+/* TS-1221REFERRER: this page tells the next one only the site name, so a link to the brief page says "coming back from paying" itself (#paid; intake/ reads it). */
+(function(){
+  function mark(e){
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (a && a.origin === location.origin && a.pathname === '/intake/' && !a.hash) a.hash = 'paid';
+  }
+  ['mousedown', 'click', 'contextmenu'].forEach(function(n){ document.addEventListener(n, mark, true); });
+})();
+</script>
+<script>
 /* TS-1069: after paying, point the author back at the brief they just wrote (set on /pricing/?unlock=). */
 (function(){
   var id = null;

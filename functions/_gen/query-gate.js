@@ -140,6 +140,8 @@ function queryHeaders(src) {
 	h.append('content-security-policy', QUERY_CSP);
 	h.set('cache-control', 'private, no-store, no-transform');
 	for (const k of ['content-length', 'content-encoding', 'content-md5', 'etag', 'last-modified', 'expires', 'cdn-cache-control', 'cloudflare-cdn-cache-control', 'surrogate-control']) h.delete(k);
+	/* TS-1221REFERRER: the next page a visitor opens from here is told only the site name, never this address (its tags would pass it on as "came from"). */
+	h.set('referrer-policy', 'strict-origin');
 	h.set('x-ts-query-gate', 'on');
 	return h;
 }

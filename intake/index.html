@@ -378,6 +378,9 @@ fbq('init','1319927140123427');fbq('init','1834142944697507');fbq('track','PageV
 
   const params = new URLSearchParams(location.search);
   const fromSession = params.get('from_session') || '';
+  // TS-1221REFERRER: the order-complete page marks its links here with #paid (it no longer passes its own address on). Read once, then taken out of the address.
+  const paidReturn = location.hash === '#paid';
+  if (paidReturn) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
   if (fromSession) {
     msg.textContent = 'Payment received — your credits are attached to this email. Build your first Map below.';
     msg.style.color = 'var(--ts-violet-dk)';
@@ -544,7 +547,7 @@ fbq('init','1319927140123427');fbq('init','1834142944697507');fbq('track','PageV
           var claimAt = Number(localStorage.getItem('tsm_pending_claim') || 0);
           if (pendMine && !(claimAt && Date.now() - claimAt < 60000) && window.Tropesmith && Tropesmith.submitIntake) {
             var pendLB = localStorage.getItem('tsm_pending_live_board') === '1';
-            var cameBack = !!fromSession || /\/order-complete\//.test(document.referrer || '');
+            var cameBack = !!fromSession || paidReturn || /\/order-complete\//.test(document.referrer || '');
             var tries = 0;
             var stopClaim = function () { try { localStorage.removeItem('tsm_pending_claim'); } catch (e) {} if (btn) btn.disabled = false; };
             var resumeBrief = function () {
