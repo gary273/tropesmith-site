@@ -53,6 +53,7 @@
  */
 import { AS_OF, WIN, WEEKS, CORPUS, FLOORS, TROPES, LANES, D, S, SW, SUPPLY, ADJ, T, LS } from './data.js';
 import { SITE, ORG, esc, num, head, foot, breadcrumb, app, pv, tieBack, jsonResponse, wantsJson } from '../_gen/chrome.js';
+import { demandBox } from '../check-your-trope/render.js';
 
 /* STAGING: false since the publish commit (Gary GO 2026-08-25). Left in place because the
    preview branch still needs its noindex when it is rebuilt. Flipping it is NOT what
@@ -440,6 +441,7 @@ ${degradedNote}
 <h1>${esc(tn)} in ${esc(ln)}</h1>
 <p class="lede">Over the ${WIN.weeks} weeks to ${esc(WIN.to)} we counted <b>${num(mAll)}</b> demand-signal mentions of ${esc(tn)} in ${esc(ln)} &mdash; ${pct(share)} of every trope mention we counted in the lane, ranking it <b>#${hit.rank} of ${hit.of}</b>. ${esc(dir.label)}.</p>
 <div class="grid">${cells}</div>
+${demandBox(lane, trope, tn)}
 <div class="note"><b>How much evidence is behind that?</b> ${evidence(row)}</div>
 ${caveat ? '<div class="note"><b>About this lane:</b> ' + caveat + '</div>' : ''}
 ${depth}
