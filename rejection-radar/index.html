@@ -273,7 +273,7 @@ fbq('init','1319927140123427');fbq('init','1834142944697507');fbq('track','PageV
 <script>
 (function(){
   var FN_URL="https://vsbytdonbuwrrlmwteaw.supabase.co/functions/v1/rejection-radar";
-  var ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzYnl0ZG9uYnV3cnJsbXd0ZWF3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY3ODg5MDksImV4cCI6MjA5MjM2NDkwOX0.EGgGUQfCcQ3tul-LKuAQR3-hALTZOOo3cEeq5Ha2aM0";
+  var ANON="sb_publishable_W0_No1dPNbWGxsu1lJK5GQ_vVUTxxqI";
   document.documentElement.dataset.brand=(new URLSearchParams(location.search).get("brand")||"").toLowerCase();
   var $=function(id){return document.getElementById(id);};
   function post(body){ return fetch(FN_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":ANON,"Authorization":"Bearer "+ANON},body:JSON.stringify(body)}).then(function(r){return r.json();}); }

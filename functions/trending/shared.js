@@ -145,7 +145,7 @@ if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(em)){err.textContent='Enter a valid
 var btn=f.querySelector('button');btn.disabled=true;btn.textContent='Sending…';
 /* WRITE ONLY - lead capture, not a data read. The opportunity content above already
    rendered server-side before this script ran, so this call never gates or blocks it. */
-fetch('https://vsbytdonbuwrrlmwteaw.supabase.co/functions/v1/trope-trend-tool',{method:'POST',headers:{'content-type':'application/json','apikey':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzYnl0ZG9uYnV3cnJsbXd0ZWF3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY3ODg5MDksImV4cCI6MjA5MjM2NDkwOX0.EGgGUQfCcQ3tul-LKuAQR3-hALTZOOo3cEeq5Ha2aM0','authorization':'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzYnl0ZG9uYnV3cnJsbXd0ZWF3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY3ODg5MDksImV4cCI6MjA5MjM2NDkwOX0.EGgGUQfCcQ3tul-LKuAQR3-hALTZOOo3cEeq5Ha2aM0'},body:JSON.stringify({email:em,subgenre_id:f.dataset.subgenre||'romance.contemporary',source:'trending_bake'})})
+fetch('https://vsbytdonbuwrrlmwteaw.supabase.co/functions/v1/trope-trend-tool',{method:'POST',headers:{'content-type':'application/json','apikey':'sb_publishable_W0_No1dPNbWGxsu1lJK5GQ_vVUTxxqI','authorization':'Bearer sb_publishable_W0_No1dPNbWGxsu1lJK5GQ_vVUTxxqI'},body:JSON.stringify({email:em,subgenre_id:f.dataset.subgenre||'romance.contemporary',source:'trending_bake'})})
 .then(function(){document.getElementById('lp-ok').style.display='block';f.style.display='none';})
 .catch(function(){btn.disabled=false;btn.textContent='Show me the Pulse →';err.textContent='Network error — please try again.';});
 });
